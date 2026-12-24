@@ -9,6 +9,11 @@
     public static ** valueOf(java.lang.String);
 }
 
+# Keep the JNI bridge: R8 must not strip or rename the native-method class
+-keepclasseswithmembernames class com.musheer360.swiftslate.api.NativeOnDevice {
+    native <methods>;
+}
+
 # Preserve line numbers for readable crash stack traces
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

@@ -85,6 +85,17 @@ fun KeysScreen(keyManager: KeyManager, prefs: SharedPreferences) {
     ) {
         ScreenTitle(stringResource(R.string.keys_title))
 
+        if (providerType == ProviderType.ONDEVICE) {
+            // On-device models need no key: show the explanation and skip
+            // the key form, validation and key list entirely.
+            SlateCard {
+                Text(
+                    text = stringResource(R.string.ondevice_no_keys_needed),
+                    fontSize = rhythm.bodySize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
         if (!keyManager.keystoreAvailable) {
             SlateCard {
                 Text(
@@ -253,6 +264,7 @@ fun KeysScreen(keyManager: KeyManager, prefs: SharedPreferences) {
                 }
             }
         }
+        } // else: cloud provider key UI
     }
 
     keyToDelete?.let { keyValue ->

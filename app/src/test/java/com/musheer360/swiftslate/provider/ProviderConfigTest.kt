@@ -3,6 +3,7 @@ package com.musheer360.swiftslate.provider
 import com.musheer360.swiftslate.model.GeminiModels
 import com.musheer360.swiftslate.model.GroqModels
 import com.musheer360.swiftslate.model.PrefKeys
+import com.musheer360.swiftslate.model.OnDeviceModels
 import com.musheer360.swiftslate.model.ProviderType
 import org.junit.Assert.*
 import org.junit.Test
@@ -69,6 +70,64 @@ class ProviderConfigTest {
     fun custom_model_is_trimmed_and_null_safe() {
         assertEquals("gpt-4o", CustomConfig.sanitizeModel("  gpt-4o  "))
         assertEquals("", CustomConfig.sanitizeModel(null))
+    }
+
+    @Test
+    fun ondevice_routing_transport_and_defaults() {
+        assertSame(OnDeviceConfig, Providers.forType(ProviderType.ONDEVICE))
+        assertEquals(Transport.ONDEVICE, OnDeviceConfig.transport)
+        assertEquals(PrefKeys.ONDEVICE_MODEL, OnDeviceConfig.modelPrefKey)
+        assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceConfig.defaultModel)
+        assertEquals("", OnDeviceConfig.resolveEndpoint("ignored"))
+        assertFalse(OnDeviceConfig.useJsonObjectMode(true))
+    }
+
+    @Test
+    fun ondevice_model_sanitize_is_whitelist_only() {
+        assertEquals(OnDeviceModels.SMOLLM2_ID, OnDeviceConfig.sanitizeModel(OnDeviceModels.SMOLLM2_ID))
+        assertEquals(OnDeviceModels.QWEN_ID, OnDeviceConfig.sanitizeModel("  ${OnDeviceModels.QWEN_ID}  "))
+        assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceConfig.sanitizeModel("some/remote-model.gguf"))
+        assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceConfig.sanitizeModel(null))
+        assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceConfig.sanitizeModel(""))
+    }
+
+    @Test
+    fun ondevice_catalog_pins_exact_sizes_and_hashes() {
+        val smol = OnDeviceModels.spec(OnDeviceModels.SMOLLM2_ID)
+        assertEquals(270_590_880L, smol.sizeBytes)
+        assertEquals("2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2", smol.sha256Hex)
+        val qwen = OnDeviceModels.spec(OnDeviceModels.QWEN_ID)
+        assertEquals(397_808_192L, qwen.sizeBytes)
+        assertEquals("6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653", qwen.sha256Hex)
+        for (spec in OnDeviceModels.SPECS) {
+            assertEquals(64, spec.sha256Hex.length)
+            assertTrue(spec.downloadUrl.startsWith("https://huggingface.co/"))
+            assertTrue(spec.sizeBytes in 200_000_000..500_000_000)
+        }
+        // Unknown ids collapse to the default (smallest) model, never a remote path.
+        assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceModels.spec("../../etc/passwd").id)
+    }
+
+    @Test
+    fun ondevice_isConfigured_requires_exact_size_file() {
+        val dir = java.nio.file.Files.createTempDirectory("ondevice-test").toFile()
+        try {
+            val spec = OnDeviceModels.spec(OnDeviceModels.SMOLLM2_ID)
+            val file = java.io.File(dir, spec.fileName)
+            assertFalse(OnDeviceConfig.isConfigured(spec.id, file.absolutePath))
+            // Sparse file at exactly the pinned size: presence + size gate passes.
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(spec.sizeBytes) }
+            assertTrue(OnDeviceConfig.isConfigured(spec.id, file.absolutePath))
+            // One byte short is a truncated download, not a model.
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(spec.sizeBytes - 1) }
+            assertFalse(OnDeviceConfig.isConfigured(spec.id, file.absolutePath))
+            // Unknown model id never configures, whatever the endpoint says.
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(spec.sizeBytes) }
+            assertFalse(OnDeviceConfig.isConfigured("unknown-model", file.absolutePath))
+            assertFalse(OnDeviceConfig.isConfigured(spec.id, ""))
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

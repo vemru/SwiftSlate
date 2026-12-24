@@ -8,6 +8,7 @@ val baseVersion = "1.0"
 android {
     namespace = "com.musheer360.swiftslate"
     compileSdk = 37
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.musheer360.swiftslate"
@@ -15,6 +16,13 @@ android {
         targetSdk = 36
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = (project.findProperty("versionName") as String?) ?: "$baseVersion-dev"
+
+        // On-device inference targets real phones only (arm64-v8a): shipping
+        // x86/armeabi .so copies would multiply APK size for emulators this
+        // feature does not support.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
 
         // Ship exactly the locales that exist in res/, and nothing else.
         //
@@ -96,6 +104,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
     dependenciesInfo {
         includeInApk = false

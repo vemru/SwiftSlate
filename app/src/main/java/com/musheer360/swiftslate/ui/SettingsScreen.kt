@@ -34,8 +34,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.musheer360.swiftslate.manager.CommandManager
 import com.musheer360.swiftslate.manager.KeyManager
+import com.musheer360.swiftslate.manager.OnDeviceModelManager
 import com.musheer360.swiftslate.manager.ProviderModelsCache
 import com.musheer360.swiftslate.model.GeminiModels
+import com.musheer360.swiftslate.model.OnDeviceModels
 import com.musheer360.swiftslate.model.GroqModels
 import com.musheer360.swiftslate.model.PrefKeys
 import com.musheer360.swiftslate.model.ProviderType
@@ -81,6 +83,14 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
     var fetchSuccess by remember { mutableStateOf(false) }
     var isFetchingGeminiModels by remember { mutableStateOf(false) }
     var isFetchingGroqModels by remember { mutableStateOf(false) }
+    var onDeviceModel by remember { mutableStateOf(OnDeviceModels.sanitize(prefs.getString(PrefKeys.ONDEVICE_MODEL, null))) }
+    var onDeviceExpanded by remember { mutableStateOf(false) }
+    var onDeviceStatus by remember { mutableStateOf(OnDeviceModelManager.Status.MISSING) }
+    var onDeviceDownloading by remember { mutableStateOf(false) }
+    var onDeviceProgress by remember { mutableFloatStateOf(0f) }
+    var onDeviceDownloadJob by remember { mutableStateOf<Job?>(null) }
+    var onDeviceMessage by remember { mutableStateOf<String?>(null) }
+    var onDeviceMessageSuccess by remember { mutableStateOf(false) }
     var geminiFetchError by remember { mutableStateOf<String?>(null) }
     var groqFetchError by remember { mutableStateOf<String?>(null) }
     var apiKeys by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -104,6 +114,11 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
     val modelsLoadFailedMsg = stringResource(R.string.settings_models_load_failed)
     val modelsEmptyProviderMsg = stringResource(R.string.settings_models_empty_provider)
     val signinRequiredMsg = stringResource(R.string.error_provider_auth_required)
+    val onDeviceDownloadingFmt = stringResource(R.string.ondevice_downloading)
+    val onDeviceDownloadDoneMsg = stringResource(R.string.ondevice_download_done)
+    val onDeviceDownloadFailedMsg = stringResource(R.string.ondevice_download_failed)
+    val onDeviceDownloadCancelledMsg = stringResource(R.string.ondevice_download_cancelled)
+    val onDeviceDeletedMsg = stringResource(R.string.ondevice_deleted)
 
     // Registered keys are decrypted through the Keystore — load off the main thread, and reload
     // whenever the provider changes because key storage is per provider. Blank synchronously so
@@ -117,6 +132,16 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
         groqFetchError = null
         apiKeys = emptyList()
         apiKeys = withContext(Dispatchers.IO) { keyManager.getKeys(providerType) }
+    }
+
+    // On-device model files live outside prefs; re-stat them whenever the
+    // provider or the selected model changes (and after download/delete).
+    LaunchedEffect(providerType, onDeviceModel) {
+        if (providerType == ProviderType.ONDEVICE) {
+            onDeviceStatus = withContext(Dispatchers.IO) {
+                OnDeviceModelManager.status(context, onDeviceModel)
+            }
+        }
     }
 
     // Fetches one provider's live model list (issue #148). Groq rides the existing
@@ -325,6 +350,7 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
                     value = when (providerType) {
                         ProviderType.GEMINI -> stringResource(R.string.settings_provider_gemini)
                         ProviderType.GROQ -> stringResource(R.string.settings_provider_groq)
+                        ProviderType.ONDEVICE -> stringResource(R.string.settings_provider_ondevice)
                         else -> stringResource(R.string.settings_provider_custom)
                     },
                     onValueChange = {},
@@ -362,6 +388,15 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             providerType = ProviderType.CUSTOM
                             prefs.edit().putString(PrefKeys.PROVIDER_TYPE, ProviderType.CUSTOM).remove(PrefKeys.STRUCTURED_OUTPUT_DISABLED_AT).apply()
+                            providerExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings_provider_ondevice)) },
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            providerType = ProviderType.ONDEVICE
+                            prefs.edit().putString(PrefKeys.PROVIDER_TYPE, ProviderType.ONDEVICE).remove(PrefKeys.STRUCTURED_OUTPUT_DISABLED_AT).apply()
                             providerExpanded = false
                         }
                     )
@@ -428,6 +463,149 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
                     fetchError = groqFetchError,
                     emptyText = modelsEmptyProviderMsg
                 )
+            } else if (providerType == ProviderType.ONDEVICE) {
+                Text(
+                    text = stringResource(R.string.settings_model_title),
+                    fontSize = rhythm.bodySize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(rhythm.formGap))
+                ExposedDropdownMenuBox(
+                    expanded = onDeviceExpanded,
+                    onExpandedChange = { if (!onDeviceDownloading) onDeviceExpanded = !onDeviceExpanded }
+                ) {
+                    SlateTextField(
+                        value = OnDeviceModels.spec(onDeviceModel).displayName,
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    )
+                    ExposedDropdownMenu(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(10.dp),
+                        expanded = onDeviceExpanded,
+                        onDismissRequest = { onDeviceExpanded = false }
+                    ) {
+                        for (spec in OnDeviceModels.SPECS) {
+                            DropdownMenuItem(
+                                text = { Text(spec.displayName) },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onDeviceModel = spec.id
+                                    prefs.edit().putString(PrefKeys.ONDEVICE_MODEL, spec.id).apply()
+                                    onDeviceMessage = null
+                                    onDeviceExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(rhythm.formGap))
+                Text(
+                    text = when (onDeviceStatus) {
+                        OnDeviceModelManager.Status.READY -> stringResource(
+                            R.string.ondevice_status_ready,
+                            OnDeviceModels.spec(onDeviceModel).displayName
+                        )
+                        OnDeviceModelManager.Status.MISSING -> stringResource(
+                            R.string.ondevice_status_missing,
+                            OnDeviceModels.spec(onDeviceModel).displayName
+                        )
+                        OnDeviceModelManager.Status.WRONG_SIZE -> stringResource(R.string.ondevice_status_wrong_size)
+                    },
+                    fontSize = rhythm.bodySize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (onDeviceDownloading) {
+                    Spacer(modifier = Modifier.height(rhythm.formGap))
+                    LinearProgressIndicator(
+                        progress = { onDeviceProgress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(rhythm.tightGap))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = String.format(onDeviceDownloadingFmt, (onDeviceProgress * 100).toInt()),
+                            fontSize = rhythm.bodySize,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(onClick = { onDeviceDownloadJob?.cancel() }) {
+                            Text(stringResource(R.string.ondevice_cancel_download))
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        if (onDeviceStatus != OnDeviceModelManager.Status.MISSING) {
+                            TextButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            OnDeviceModelManager.delete(context, onDeviceModel)
+                                        }
+                                        onDeviceStatus = OnDeviceModelManager.Status.MISSING
+                                        onDeviceMessage = onDeviceDeletedMsg
+                                        onDeviceMessageSuccess = true
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.ondevice_delete_model))
+                            }
+                        }
+                        if (onDeviceStatus != OnDeviceModelManager.Status.READY) {
+                            TextButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onDeviceDownloading = true
+                                    onDeviceProgress = 0f
+                                    onDeviceMessage = null
+                                    onDeviceDownloadJob = scope.launch {
+                                        try {
+                                            val result = OnDeviceModelManager.download(context, onDeviceModel) { progress ->
+                                                onDeviceProgress = progress
+                                            }
+                                            onDeviceDownloading = false
+                                            onDeviceDownloadJob = null
+                                            onDeviceStatus = withContext(Dispatchers.IO) {
+                                                OnDeviceModelManager.status(context, onDeviceModel)
+                                            }
+                                            result.onSuccess {
+                                                onDeviceMessage = onDeviceDownloadDoneMsg
+                                                onDeviceMessageSuccess = true
+                                            }.onFailure {
+                                                onDeviceMessage = onDeviceDownloadFailedMsg
+                                                onDeviceMessageSuccess = false
+                                            }
+                                        } catch (e: kotlinx.coroutines.CancellationException) {
+                                            onDeviceDownloading = false
+                                            onDeviceDownloadJob = null
+                                            onDeviceMessage = onDeviceDownloadCancelledMsg
+                                            onDeviceMessageSuccess = false
+                                            throw e
+                                        }
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.ondevice_download))
+                            }
+                        }
+                    }
+                }
+                onDeviceMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        color = if (onDeviceMessageSuccess) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = rhythm.bodySize,
+                        modifier = Modifier.padding(top = rhythm.tightGap)
+                    )
+                }
             } else {
                 Text(
                     text = stringResource(R.string.settings_endpoint_title),

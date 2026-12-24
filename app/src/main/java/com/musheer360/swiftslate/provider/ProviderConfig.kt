@@ -2,8 +2,10 @@ package com.musheer360.swiftslate.provider
 
 import com.musheer360.swiftslate.model.GeminiModels
 import com.musheer360.swiftslate.model.GroqModels
+import com.musheer360.swiftslate.model.OnDeviceModels
 import com.musheer360.swiftslate.model.PrefKeys
 import com.musheer360.swiftslate.model.ProviderType
+import java.io.File
 
 /**
  * Which transport client handles a provider's requests.
@@ -11,7 +13,7 @@ import com.musheer360.swiftslate.model.ProviderType
  * - [OPENAI_COMPAT]: OpenAI-compatible chat completions (OpenAICompatibleClient),
  *   shared by Groq and Custom.
  */
-enum class Transport { GEMINI_NATIVE, OPENAI_COMPAT }
+enum class Transport { GEMINI_NATIVE, OPENAI_COMPAT, ONDEVICE }
 
 /**
  * Per-provider configuration: everything the request pipeline needs to know
@@ -104,11 +106,32 @@ object CustomConfig : ProviderConfig {
         model.isNotBlank() && endpoint.isNotBlank()
 }
 
+/**
+ * On-device GGUF — no endpoint, no key. [resolveEndpoint] is unused: the
+ * runner resolves the model file path itself and passes it as the
+ * "endpoint" to [isConfigured], which requires an existing file of exactly
+ * the pinned size (a truncated download must never load).
+ */
+object OnDeviceConfig : ProviderConfig {
+    override val type = ProviderType.ONDEVICE
+    override val transport = Transport.ONDEVICE
+    override val modelPrefKey = PrefKeys.ONDEVICE_MODEL
+    override val defaultModel = OnDeviceModels.DEFAULT_ID
+    override fun sanitizeModel(stored: String?): String = OnDeviceModels.sanitize(stored)
+    override fun resolveEndpoint(customEndpoint: String): String = ""
+    override fun isConfigured(model: String, endpoint: String): Boolean {
+        val spec = OnDeviceModels.SPECS.firstOrNull { it.id == model } ?: return false
+        val file = File(endpoint)
+        return file.isFile && file.length() == spec.sizeBytes
+    }
+}
+
 /** Registry resolving a stored provider value to its [ProviderConfig]. */
 object Providers {
     fun forType(type: String?): ProviderConfig = when (ProviderType.sanitize(type)) {
         ProviderType.GROQ -> GroqConfig
         ProviderType.CUSTOM -> CustomConfig
+        ProviderType.ONDEVICE -> OnDeviceConfig
         else -> GeminiConfig
     }
 }

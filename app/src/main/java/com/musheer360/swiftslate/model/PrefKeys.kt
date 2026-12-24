@@ -25,6 +25,9 @@ object PrefKeys {
     /** Custom (OpenAI-compatible) endpoint base URL. */
     const val CUSTOM_ENDPOINT = "custom_endpoint"
 
+    /** On-device GGUF model id — see OnDeviceModels. */
+    const val ONDEVICE_MODEL = "ondevice_model"
+
     /** Sampling temperature (Float). */
     const val TEMPERATURE = "temperature"
 

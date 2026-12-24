@@ -6,13 +6,16 @@ import com.musheer360.swiftslate.api.ApiClientUtils
 import com.musheer360.swiftslate.api.ApiError
 import com.musheer360.swiftslate.api.ApiException
 import com.musheer360.swiftslate.api.GeminiClient
+import com.musheer360.swiftslate.api.OnDeviceClient
 import com.musheer360.swiftslate.api.OpenAICompatibleClient
 import com.musheer360.swiftslate.manager.KeyManager
+import com.musheer360.swiftslate.model.OnDeviceModels
 import com.musheer360.swiftslate.model.PrefKeys
 import com.musheer360.swiftslate.model.ProviderType
 import com.musheer360.swiftslate.provider.EndpointValidator
 import com.musheer360.swiftslate.provider.Providers
 import com.musheer360.swiftslate.provider.Transport
+import java.io.File
 import java.util.Locale
 
 sealed interface CommandOutcome {
@@ -47,25 +50,57 @@ suspend fun runTextCommand(
     openAIClient: OpenAICompatibleClient,
     prompt: String,
     text: String,
+    onDeviceClient: OnDeviceClient = OnDeviceClient(),
     onFirstAttempt: () -> Unit = {}
 ): CommandOutcome {
     val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val provider = Providers.forType(prefs.getString(PrefKeys.PROVIDER_TYPE, null))
     val model = provider.sanitizeModel(prefs.getString(provider.modelPrefKey, provider.defaultModel))
-    val endpoint = provider.resolveEndpoint(prefs.getString(PrefKeys.CUSTOM_ENDPOINT, "") ?: "")
+    val isOnDevice = provider.transport == Transport.ONDEVICE
+    // On-device has no endpoint or key: the model file path stands in as the
+    // "endpoint" for isConfigured, which demands the exact pinned file size.
+    val onDeviceModelFile = if (isOnDevice) {
+        OnDeviceModels.fileIn(File(context.filesDir, "models"), model)
+    } else {
+        null
+    }
+    val endpoint = onDeviceModelFile?.absolutePath
+        ?: provider.resolveEndpoint(prefs.getString(PrefKeys.CUSTOM_ENDPOINT, "") ?: "")
     val allowKeyless = provider.type == ProviderType.CUSTOM && EndpointValidator.isPrivateEndpoint(endpoint)
 
     // keys_keystore_error rather than a "reinstall" message: the usual cause is the Keystore key
     // being invalidated by a lock-screen change, where re-adding the keys is enough.
-    if (!keyManager.keystoreAvailable && !allowKeyless) {
+    if (!isOnDevice && !keyManager.keystoreAvailable && !allowKeyless) {
         return CommandOutcome.Unavailable(context.getString(R.string.keys_keystore_error))
     }
     if (!provider.isConfigured(model, endpoint)) {
-        return CommandOutcome.Unavailable(context.getString(R.string.toast_custom_not_configured))
+        return CommandOutcome.Unavailable(
+            context.getString(
+                if (isOnDevice) R.string.ondevice_model_missing else R.string.toast_custom_not_configured
+            )
+        )
     }
     val temperature = prefs.getFloat(PrefKeys.TEMPERATURE, DEFAULT_TEMPERATURE).toDouble()
     val useStructuredOutput = System.currentTimeMillis() -
         prefs.getLong(PrefKeys.STRUCTURED_OUTPUT_DISABLED_AT, 0L) > STRUCTURED_OUTPUT_RETRY_MS
+
+    // On-device: one local attempt, no keys to rotate and no structured
+    // output to fall back from. Refusal and truncation mean the same here
+    // as on the network paths below.
+    if (isOnDevice) {
+        onFirstAttempt()
+        val result = onDeviceClient.generate(prompt, text, onDeviceModelFile!!, temperature)
+        result.onSuccess { generated ->
+            if (ApiClientUtils.isModelRefusal(generated.text)) return CommandOutcome.Refusal
+            val outputText = if (generated.truncated) {
+                generated.text + "\n\n" + context.getString(R.string.note_response_truncated)
+            } else {
+                generated.text
+            }
+            return CommandOutcome.Success(outputText)
+        }
+        return CommandOutcome.Failure(context.getString(R.string.ondevice_engine_unavailable))
+    }
 
     val providerKeys = if (keyManager.keystoreAvailable) keyManager.getKeys(provider.type) else emptyList()
     if (providerKeys.isEmpty() && allowKeyless) {
@@ -130,6 +165,8 @@ suspend fun runTextCommand(
             Transport.GEMINI_NATIVE -> geminiClient.generate(
                 prompt, text, key, model, temperature, useStructuredOutput,
                 thinkingLevel = provider.thinkingLevel(model))
+            // Unreachable: on-device returns above, before any key exists.
+            Transport.ONDEVICE -> error("on-device transport reached the key loop")
         }
 
         result.onSuccess { generated ->
