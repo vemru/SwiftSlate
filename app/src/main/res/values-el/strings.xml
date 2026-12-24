@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="ondevice_download_cancelled">Η λήψη ακυρώθηκε.</string>
     <string name="ondevice_deleted">Το μοντέλο διαγράφηκε.</string>
+    <string name="ondevice_input_too_long">Το κείμενο είναι πολύ μεγάλο για το μοντέλο στη συσκευή. Συντομεύστε το και δοκιμάστε ξανά.</string>
     <string name="settings_model_title">Μοντέλο</string>
     <string name="settings_temperature_title">Θερμοκρασία</string>
     <string name="settings_endpoint_title">Τελικό σημείο</string>

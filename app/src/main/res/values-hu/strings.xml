@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">A letöltés sikertelen volt. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="ondevice_download_cancelled">Letöltés megszakítva.</string>
     <string name="ondevice_deleted">Modell törölve.</string>
+    <string name="ondevice_input_too_long">A szöveg túl hosszú az eszközön lévő modellhez. Rövidítsd le, és próbáld újra.</string>
     <string name="settings_model_title">Modell</string>
     <string name="settings_temperature_title">Hőmérséklet</string>
     <string name="settings_endpoint_title">Végpont</string>

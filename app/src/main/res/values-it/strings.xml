@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Download non riuscito. Controlla la connessione e riprova.</string>
     <string name="ondevice_download_cancelled">Download annullato.</string>
     <string name="ondevice_deleted">Modello eliminato.</string>
+    <string name="ondevice_input_too_long">Il testo è troppo lungo per il modello sul dispositivo. Accorcialo e riprova.</string>
     <string name="settings_model_title">Modello</string>
     <string name="settings_temperature_title">Temperatura</string>
     <string name="settings_endpoint_title">Endpoint</string>

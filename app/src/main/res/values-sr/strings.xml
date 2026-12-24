@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Preuzimanje nije uspelo. Proveri vezu i pokušaj ponovo.</string>
     <string name="ondevice_download_cancelled">Preuzimanje je otkazano.</string>
     <string name="ondevice_deleted">Model je izbrisan.</string>
+    <string name="ondevice_input_too_long">Текст је предугачак за модел на уређају. Скратите га и покушајте поново.</string>
     <string name="settings_model_title">Модел</string>
     <string name="settings_temperature_title">Температура</string>
     <string name="settings_endpoint_title">Крајња тачка</string>

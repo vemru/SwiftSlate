@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">دانلود انجام نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="ondevice_download_cancelled">دانلود لغو شد.</string>
     <string name="ondevice_deleted">مدل حذف شد.</string>
+    <string name="ondevice_input_too_long">متن برای مدل روی دستگاه بیش از حد طولانی است. آن را کوتاه کنید و دوباره امتحان کنید.</string>
     <string name="settings_model_title">مدل</string>
     <string name="settings_temperature_title">دما</string>
     <string name="settings_endpoint_title">نقطه پایانی</string>

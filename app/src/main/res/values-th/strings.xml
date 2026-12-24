@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">การดาวน์โหลดล้มเหลว โปรดตรวจสอบการเชื่อมต่อของคุณและลองอีกครั้ง</string>
     <string name="ondevice_download_cancelled">ยกเลิกการดาวน์โหลดแล้ว</string>
     <string name="ondevice_deleted">ลบโมเดลแล้ว</string>
+    <string name="ondevice_input_too_long">ข้อความยาวเกินไปสำหรับโมเดลบนอุปกรณ์ โปรดย่อให้สั้นลงแล้วลองอีกครั้ง</string>
     <string name="settings_model_title">โมเดล</string>
     <string name="settings_temperature_title">อุณหภูมิ</string>
     <string name="settings_endpoint_title">เอนด์พอยต์</string>

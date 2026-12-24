@@ -4,12 +4,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/** Raised when the formatted prompt exceeds the on-device context budget. */
+class OnDeviceInputTooLongException(message: String = "Input exceeds context window") : Exception(message)
+
 /**
- * Raw on-device generation backend. The native engine (llama.cpp via JNI,
- * Step 3) implements this; unit tests use a fake. Implementations own the
- * model lifecycle (load/unload, thread and context caps) — the client only
- * applies the same framing and output cleanup as the network clients, so a
- * command behaves identically regardless of provider.
+ * Raw on-device generation backend. The native engine (llama.cpp via JNI)
+ * implements this via [OnDeviceEngineHolder]; unit tests use a fake.
+ * Implementations own the model lifecycle (load/unload, thread and context
+ * caps) — the client only applies the same framing and output cleanup as the
+ * network clients, so a command behaves identically regardless of provider.
  */
 interface OnDeviceEngine {
     suspend fun generate(
@@ -21,22 +24,18 @@ interface OnDeviceEngine {
 }
 
 /**
- * Production engine placeholder until the JNI bridge lands (Step 3):
- * reports unavailable rather than guessing, and the runner surfaces that
- * as a localized failure with the user's text restored.
+ * Fallback process-wide engine instance for callers that don't inject one
+ * directly (tests use fakes; app entry points pass [SwiftSlateApp.onDeviceEngineHolder]).
  */
 object NativeOnDeviceEngine : OnDeviceEngine {
+    val holder: OnDeviceEngineHolder = OnDeviceEngineHolder()
+
     override suspend fun generate(
         modelFile: File,
         systemPrompt: String,
         userText: String,
         temperature: Double
-    ): Result<GenerateResult> {
-        // Step 3 replaces the placeholder failure below with the llama.cpp
-        // bridge; the availability probe already exercises the JNI lib.
-        NativeOnDevice.available()
-        return Result.failure(Exception("On-device engine unavailable"))
-    }
+    ): Result<GenerateResult> = holder.generate(modelFile, systemPrompt, userText, temperature)
 }
 
 class OnDeviceClient(

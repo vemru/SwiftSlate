@@ -16,6 +16,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.musheer360.swiftslate.api.GeminiClient
+import com.musheer360.swiftslate.api.OnDeviceClient
 import com.musheer360.swiftslate.api.OpenAICompatibleClient
 import com.musheer360.swiftslate.manager.CommandManager
 import com.musheer360.swiftslate.manager.KeyManager
@@ -51,6 +52,9 @@ class AssistantService : AccessibilityService() {
     private lateinit var statsManager: StatsManager
     private val client = GeminiClient()
     private val openAIClient = OpenAICompatibleClient()
+    private val onDeviceClient by lazy {
+        OnDeviceClient((applicationContext as SwiftSlateApp).onDeviceEngineHolder)
+    }
     private val serviceJob = SupervisorJob()
     // Any exception escaping a coroutine launched from the accessibility service would kill
     // the whole process with no UI to crash into (the Settings toggle stays "on" regardless,
@@ -477,7 +481,7 @@ class AssistantService : AccessibilityService() {
                 val outcome = withTimeout(90_000) {
                     runTextCommand(
                         applicationContext, keyManager, client, openAIClient,
-                        command.prompt, text
+                        command.prompt, text, onDeviceClient
                     ) { spinnerJob = startInlineSpinner(source, originalText) }
                 }
                 // From the first attempt onward the field holds the spinner glyph instead of the

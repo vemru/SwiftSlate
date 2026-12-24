@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Pengunduhan gagal. Periksa koneksi Anda dan coba lagi.</string>
     <string name="ondevice_download_cancelled">Pengunduhan dibatalkan.</string>
     <string name="ondevice_deleted">Model dihapus.</string>
+    <string name="ondevice_input_too_long">Teks terlalu panjang untuk model di perangkat. Persingkat lalu coba lagi.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Suhu</string>
     <string name="settings_endpoint_title">Endpoint</string>

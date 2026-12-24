@@ -63,6 +63,7 @@
     <string name="ondevice_download_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
     <string name="ondevice_download_cancelled">Téléchargement annulé.</string>
     <string name="ondevice_deleted">Modèle supprimé.</string>
+    <string name="ondevice_input_too_long">Le texte est trop long pour le modèle sur l’appareil. Raccourcissez-le et réessayez.</string>
     <string name="settings_model_title">Modèle</string>
     <string name="settings_endpoint_title">Endpoint</string>
     <string name="settings_endpoint_placeholder">https://api.example.com/v1</string>

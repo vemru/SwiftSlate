@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Descărcarea a eșuat. Verifică conexiunea și încearcă din nou.</string>
     <string name="ondevice_download_cancelled">Descărcare anulată.</string>
     <string name="ondevice_deleted">Model șters.</string>
+    <string name="ondevice_input_too_long">Textul este prea lung pentru modelul de pe dispozitiv. Scurtează-l și încearcă din nou.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Temperatură</string>
     <string name="settings_endpoint_title">Endpoint</string>

@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">İndirme başarısız oldu. Bağlantını kontrol edip tekrar dene.</string>
     <string name="ondevice_download_cancelled">İndirme iptal edildi.</string>
     <string name="ondevice_deleted">Model silindi.</string>
+    <string name="ondevice_input_too_long">Metin cihazdaki model için çok uzun. Kısaltıp tekrar deneyin.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Sıcaklık</string>
     <string name="settings_endpoint_title">Uç Nokta</string>

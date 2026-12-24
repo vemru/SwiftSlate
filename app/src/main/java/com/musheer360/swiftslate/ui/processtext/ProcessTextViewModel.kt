@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.musheer360.swiftslate.R
 import com.musheer360.swiftslate.SwiftSlateApp
 import com.musheer360.swiftslate.api.GeminiClient
+import com.musheer360.swiftslate.api.OnDeviceClient
 import com.musheer360.swiftslate.api.OpenAICompatibleClient
 import com.musheer360.swiftslate.manager.CommandManager
 import com.musheer360.swiftslate.manager.StatsManager
@@ -62,6 +63,9 @@ class ProcessTextViewModel(
     private val statsManager by lazy { StatsManager(app) }
     private val geminiClient by lazy { GeminiClient() }
     private val openAIClient by lazy { OpenAICompatibleClient() }
+    private val onDeviceClient by lazy {
+        OnDeviceClient((app as SwiftSlateApp).onDeviceEngineHolder)
+    }
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Initializing)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -121,7 +125,7 @@ class ProcessTextViewModel(
                     withContext(Dispatchers.IO) {
                         runTextCommand(
                             getApplication<Application>(), keyManager, geminiClient, openAIClient,
-                            command.prompt, selection.text
+                            command.prompt, selection.text, onDeviceClient
                         )
                     }
                 }

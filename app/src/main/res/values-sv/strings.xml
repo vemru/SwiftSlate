@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Nedladdningen misslyckades. Kontrollera anslutningen och försök igen.</string>
     <string name="ondevice_download_cancelled">Nedladdningen avbröts.</string>
     <string name="ondevice_deleted">Modellen har tagits bort.</string>
+    <string name="ondevice_input_too_long">Texten är för lång för modellen på enheten. Korta ner den och försök igen.</string>
     <string name="settings_model_title">Modell</string>
     <string name="settings_temperature_title">Temperatur</string>
     <string name="settings_endpoint_title">Slutpunkt</string>

@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">다운로드에 실패했습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="ondevice_download_cancelled">다운로드가 취소되었습니다.</string>
     <string name="ondevice_deleted">모델이 삭제되었습니다.</string>
+    <string name="ondevice_input_too_long">텍스트가 기기 내 모델에 너무 깁니다. 줄여서 다시 시도해 주세요.</string>
     <string name="settings_model_title">모델</string>
     <string name="settings_temperature_title">온도</string>
     <string name="settings_endpoint_title">엔드포인트</string>

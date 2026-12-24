@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Lejupielāde neizdevās. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="ondevice_download_cancelled">Lejupielāde atcelta.</string>
     <string name="ondevice_deleted">Modelis dzēsts.</string>
+    <string name="ondevice_input_too_long">Teksts ir pārāk garš ierīces modelim. Saīsiniet to un mēģiniet vēlreiz.</string>
     <string name="settings_model_title">Modelis</string>
     <string name="settings_temperature_title">Temperatūra</string>
     <string name="settings_endpoint_title">Galapunkts</string>

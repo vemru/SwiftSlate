@@ -7,6 +7,7 @@ import com.musheer360.swiftslate.api.ApiError
 import com.musheer360.swiftslate.api.ApiException
 import com.musheer360.swiftslate.api.GeminiClient
 import com.musheer360.swiftslate.api.OnDeviceClient
+import com.musheer360.swiftslate.api.OnDeviceInputTooLongException
 import com.musheer360.swiftslate.api.OpenAICompatibleClient
 import com.musheer360.swiftslate.manager.KeyManager
 import com.musheer360.swiftslate.model.OnDeviceModels
@@ -99,7 +100,13 @@ suspend fun runTextCommand(
             }
             return CommandOutcome.Success(outputText)
         }
-        return CommandOutcome.Failure(context.getString(R.string.ondevice_engine_unavailable))
+        val error = result.exceptionOrNull()
+        val messageRes = if (error is OnDeviceInputTooLongException) {
+            R.string.ondevice_input_too_long
+        } else {
+            R.string.ondevice_engine_unavailable
+        }
+        return CommandOutcome.Failure(context.getString(messageRes))
     }
 
     val providerKeys = if (keyManager.keystoreAvailable) keyManager.getKeys(provider.type) else emptyList()

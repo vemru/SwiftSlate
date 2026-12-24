@@ -69,6 +69,7 @@
     <string name="ondevice_download_failed">Download failed. Check your connection and try again.</string>
     <string name="ondevice_download_cancelled">Download cancelled.</string>
     <string name="ondevice_deleted">Model deleted.</string>
+    <string name="ondevice_input_too_long">Text is too long for the on-device model. Shorten it and try again.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Temperature</string>
     <string name="settings_endpoint_title">Endpoint</string>

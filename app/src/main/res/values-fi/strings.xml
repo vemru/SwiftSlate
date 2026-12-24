@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Lataus epäonnistui. Tarkista yhteytesi ja yritä uudelleen.</string>
     <string name="ondevice_download_cancelled">Lataus peruutettiin.</string>
     <string name="ondevice_deleted">Malli poistettu.</string>
+    <string name="ondevice_input_too_long">Teksti on liian pitkä laitteessa olevalle mallille. Lyhennä sitä ja yritä uudelleen.</string>
     <string name="settings_model_title">Malli</string>
     <string name="settings_temperature_title">Lämpötila</string>
     <string name="settings_endpoint_title">Päätepiste</string>

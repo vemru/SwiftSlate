@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">فشل التنزيل. تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="ondevice_download_cancelled">تم إلغاء التنزيل.</string>
     <string name="ondevice_deleted">تم حذف النموذج.</string>
+    <string name="ondevice_input_too_long">النص طويل جدًا للنموذج على الجهاز. اختصره وحاول مرة أخرى.</string>
     <string name="settings_model_title">النموذج</string>
     <string name="settings_temperature_title">درجة الحرارة</string>
     <string name="settings_endpoint_title">نقطة النهاية</string>

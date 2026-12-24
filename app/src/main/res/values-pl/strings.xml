@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="ondevice_download_cancelled">Pobieranie anulowane.</string>
     <string name="ondevice_deleted">Model usunięty.</string>
+    <string name="ondevice_input_too_long">Tekst jest za długi dla modelu na urządzeniu. Skróć go i spróbuj ponownie.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Temperatura</string>
     <string name="settings_endpoint_title">Endpoint</string>

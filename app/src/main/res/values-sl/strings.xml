@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Prenos ni uspel. Preveri povezavo in poskusi znova.</string>
     <string name="ondevice_download_cancelled">Prenos je preklican.</string>
     <string name="ondevice_deleted">Model je izbrisan.</string>
+    <string name="ondevice_input_too_long">Besedilo je predolgo za model v napravi. Skrajšajte ga in poskusite znova.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Temperatura</string>
     <string name="settings_endpoint_title">Končna točka</string>

@@ -63,6 +63,7 @@
     <string name="ondevice_download_failed">डाउनलोड विफल हुआ। अपना कनेक्शन जाँचें और फिर प्रयास करें।</string>
     <string name="ondevice_download_cancelled">डाउनलोड रद्द हुआ।</string>
     <string name="ondevice_deleted">मॉडल हटा दिया गया।</string>
+    <string name="ondevice_input_too_long">ऑन-डिवाइस मॉडल के लिए टेक्स्ट बहुत लंबा है। इसे छोटा करके फिर से कोशिश करें।</string>
     <string name="settings_model_title">मॉडल</string>
     <string name="settings_endpoint_title">Endpoint</string>
     <string name="settings_endpoint_placeholder">https://api.example.com/v1</string>

@@ -63,6 +63,7 @@
     <string name="ondevice_download_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="ondevice_download_cancelled">Download abgebrochen.</string>
     <string name="ondevice_deleted">Modell gelöscht.</string>
+    <string name="ondevice_input_too_long">Der Text ist zu lang für das Modell auf dem Gerät. Kürze ihn und versuche es erneut.</string>
     <string name="settings_model_title">Modell</string>
     <string name="settings_endpoint_title">Endpoint</string>
     <string name="settings_endpoint_placeholder">https://api.example.com/v1</string>

@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Изтеглянето се провали. Проверете връзката си и опитайте отново.</string>
     <string name="ondevice_download_cancelled">Изтеглянето е отменено.</string>
     <string name="ondevice_deleted">Моделът е изтрит.</string>
+    <string name="ondevice_input_too_long">Текстът е твърде дълъг за модела на устройството. Съкратете го и опитайте отново.</string>
     <string name="settings_model_title">Модел</string>
     <string name="settings_temperature_title">Температура</string>
     <string name="settings_endpoint_title">Крайна точка</string>

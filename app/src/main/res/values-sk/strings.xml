@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Sťahovanie zlyhalo. Skontroluj pripojenie a skús to znova.</string>
     <string name="ondevice_download_cancelled">Sťahovanie zrušené.</string>
     <string name="ondevice_deleted">Model odstránený.</string>
+    <string name="ondevice_input_too_long">Text je pre model v zariadení príliš dlhý. Skráťte ho a skúste to znova.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Teplota</string>
     <string name="settings_endpoint_title">Koncový bod</string>

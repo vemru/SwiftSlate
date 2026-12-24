@@ -8,6 +8,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.musheer360.swiftslate.api.OnDeviceEngineHolder
 import com.musheer360.swiftslate.manager.KeyManager
 import com.musheer360.swiftslate.worker.UpdateCheckWorker
 import java.util.concurrent.TimeUnit
@@ -23,6 +24,25 @@ class SwiftSlateApp : Application() {
      * Lazy so the Keystore round trip in the constructor stays off Application.onCreate.
      */
     val keyManager: KeyManager by lazy { KeyManager(this) }
+
+    @Volatile
+    private var onDeviceHolderInitialized = false
+
+    /**
+     * Process-wide on-device LLM lifecycle holder: lazy-loads on first explicit
+     * trigger and unloads after 90 s idle or on memory pressure.
+     */
+    val onDeviceEngineHolder: OnDeviceEngineHolder by lazy {
+        onDeviceHolderInitialized = true
+        OnDeviceEngineHolder()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (onDeviceHolderInitialized) {
+            onDeviceEngineHolder.onTrimMemory(level)
+        }
+    }
 
     companion object {
         const val TAG = "SwiftSlateCrash"

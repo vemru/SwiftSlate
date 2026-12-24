@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Завантаження не вдалося. Перевірте підключення та спробуйте ще раз.</string>
     <string name="ondevice_download_cancelled">Завантаження скасовано.</string>
     <string name="ondevice_deleted">Модель видалено.</string>
+    <string name="ondevice_input_too_long">Текст задовгий для моделі на пристрої. Скоротіть його та спробуйте ще раз.</string>
     <string name="settings_model_title">Модель</string>
     <string name="settings_temperature_title">Температура</string>
     <string name="settings_endpoint_title">Кінцева точка</string>

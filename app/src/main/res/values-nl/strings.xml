@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Downloaden mislukt. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="ondevice_download_cancelled">Download geannuleerd.</string>
     <string name="ondevice_deleted">Model verwijderd.</string>
+    <string name="ondevice_input_too_long">De tekst is te lang voor het model op het apparaat. Kort hem in en probeer het opnieuw.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_temperature_title">Temperatuur</string>
     <string name="settings_endpoint_title">Endpoint</string>

@@ -548,6 +548,10 @@ fun SettingsScreen(commandManager: CommandManager, prefs: SharedPreferences, key
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     scope.launch {
                                         withContext(Dispatchers.IO) {
+                                            val modelFile = OnDeviceModelManager.file(context, onDeviceModel)
+                                            (context.applicationContext as? com.musheer360.swiftslate.SwiftSlateApp)
+                                                ?.onDeviceEngineHolder
+                                                ?.unloadIfLoaded(modelFile)
                                             OnDeviceModelManager.delete(context, onDeviceModel)
                                         }
                                         onDeviceStatus = OnDeviceModelManager.Status.MISSING

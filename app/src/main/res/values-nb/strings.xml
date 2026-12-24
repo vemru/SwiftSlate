@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Nedlasting mislyktes. Kontroller tilkoblingen og prøv igjen.</string>
     <string name="ondevice_download_cancelled">Nedlastingen ble avbrutt.</string>
     <string name="ondevice_deleted">Modellen er slettet.</string>
+    <string name="ondevice_input_too_long">Teksten er for lang for modellen på enheten. Kort den ned og prøv igjen.</string>
     <string name="settings_model_title">Modell</string>
     <string name="settings_temperature_title">Temperatur</string>
     <string name="settings_endpoint_title">Endepunkt</string>

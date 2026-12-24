@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Atsisiuntimas nepavyko. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="ondevice_download_cancelled">Atsisiuntimas atšauktas.</string>
     <string name="ondevice_deleted">Modelis ištrintas.</string>
+    <string name="ondevice_input_too_long">Tekstas per ilgas įrenginyje esančiam modeliui. Sutrumpinkite jį ir bandykite dar kartą.</string>
     <string name="settings_model_title">Modelis</string>
     <string name="settings_temperature_title">Temperatūra</string>
     <string name="settings_endpoint_title">Galinis taškas</string>

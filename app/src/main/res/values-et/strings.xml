@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Allalaadimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="ondevice_download_cancelled">Allalaadimine tühistati.</string>
     <string name="ondevice_deleted">Mudel kustutati.</string>
+    <string name="ondevice_input_too_long">Tekst on seadmes oleva mudeli jaoks liiga pikk. Lühenda seda ja proovi uuesti.</string>
     <string name="settings_model_title">Mudel</string>
     <string name="settings_temperature_title">Temperatuur</string>
     <string name="settings_endpoint_title">Lõpp-punkt</string>

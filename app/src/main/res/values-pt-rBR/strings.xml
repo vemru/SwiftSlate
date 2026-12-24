@@ -63,6 +63,7 @@
     <string name="ondevice_download_failed">O download falhou. Verifique sua conexão e tente novamente.</string>
     <string name="ondevice_download_cancelled">Download cancelado.</string>
     <string name="ondevice_deleted">Modelo excluído.</string>
+    <string name="ondevice_input_too_long">O texto é longo demais para o modelo no dispositivo. Encurte-o e tente novamente.</string>
     <string name="settings_model_title">Modelo</string>
     <string name="settings_endpoint_title">Endpoint</string>
     <string name="settings_endpoint_placeholder">https://api.example.com/v1</string>

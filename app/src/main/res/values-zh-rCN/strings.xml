@@ -63,6 +63,7 @@
     <string name="ondevice_download_failed">下载失败。请检查网络连接后重试。</string>
     <string name="ondevice_download_cancelled">下载已取消。</string>
     <string name="ondevice_deleted">模型已删除。</string>
+    <string name="ondevice_input_too_long">文本对设备端模型而言过长，请缩短后再试一次。</string>
     <string name="settings_model_title">模型</string>
     <string name="settings_endpoint_title">接入点</string>
     <string name="settings_endpoint_placeholder">https://api.example.com/v1</string>

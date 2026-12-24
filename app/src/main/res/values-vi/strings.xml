@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">Tải xuống thất bại. Kiểm tra kết nối và thử lại.</string>
     <string name="ondevice_download_cancelled">Đã hủy tải xuống.</string>
     <string name="ondevice_deleted">Đã xóa mô hình.</string>
+    <string name="ondevice_input_too_long">Văn bản quá dài cho mô hình trên thiết bị. Hãy rút gọn và thử lại.</string>
     <string name="settings_model_title">Mô hình</string>
     <string name="settings_temperature_title">Nhiệt độ</string>
     <string name="settings_endpoint_title">Điểm cuối</string>

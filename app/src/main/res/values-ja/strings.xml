@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">ダウンロードに失敗しました。接続を確認してもう一度お試しください。</string>
     <string name="ondevice_download_cancelled">ダウンロードをキャンセルしました。</string>
     <string name="ondevice_deleted">モデルを削除しました。</string>
+    <string name="ondevice_input_too_long">テキストが端末内モデルには長すぎます。短くしてからもう一度お試しください。</string>
     <string name="settings_model_title">モデル</string>
     <string name="settings_temperature_title">温度</string>
     <string name="settings_endpoint_title">エンドポイント</string>

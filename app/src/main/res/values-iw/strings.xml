@@ -70,6 +70,7 @@
     <string name="ondevice_download_failed">ההורדה נכשלה. בדוק את החיבור ונסה שוב.</string>
     <string name="ondevice_download_cancelled">ההורדה בוטלה.</string>
     <string name="ondevice_deleted">הדגם נמחק.</string>
+    <string name="ondevice_input_too_long">הטקסט ארוך מדי עבור המודל במכשיר. קצר אותו ונסה שוב.</string>
     <string name="settings_model_title">מודל</string>
     <string name="settings_temperature_title">טמפרטורה</string>
     <string name="settings_endpoint_title">נקודת קצה</string>
