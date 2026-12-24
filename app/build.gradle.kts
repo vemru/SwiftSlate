@@ -19,9 +19,13 @@ android {
 
         // On-device inference targets real phones only (arm64-v8a): shipping
         // x86/armeabi .so copies would multiply APK size for emulators this
-        // feature does not support.
+        // feature does not support. Pass -PincludeX86_64=true for local
+        // x86_64 emulator testing without affecting default/release builds.
         ndk {
             abiFilters += "arm64-v8a"
+            if (project.findProperty("includeX86_64")?.toString()?.toBoolean() == true) {
+                abiFilters += "x86_64"
+            }
         }
         externalNativeBuild {
             cmake {

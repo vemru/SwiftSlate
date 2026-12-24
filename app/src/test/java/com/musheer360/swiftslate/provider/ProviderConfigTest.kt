@@ -99,10 +99,13 @@ class ProviderConfigTest {
         val qwen = OnDeviceModels.spec(OnDeviceModels.QWEN_ID)
         assertEquals(397_808_192L, qwen.sizeBytes)
         assertEquals("6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653", qwen.sha256Hex)
+        val qwen15b = OnDeviceModels.spec(OnDeviceModels.QWEN_15B_ID)
+        assertEquals(986_048_768L, qwen15b.sizeBytes)
+        assertEquals("1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370", qwen15b.sha256Hex)
         for (spec in OnDeviceModels.SPECS) {
             assertEquals(64, spec.sha256Hex.length)
             assertTrue(spec.downloadUrl.startsWith("https://huggingface.co/"))
-            assertTrue(spec.sizeBytes in 200_000_000..500_000_000)
+            assertTrue(spec.sizeBytes in 200_000_000..1_000_000_000)
         }
         // Unknown ids collapse to the default (smallest) model, never a remote path.
         assertEquals(OnDeviceModels.DEFAULT_ID, OnDeviceModels.spec("../../etc/passwd").id)

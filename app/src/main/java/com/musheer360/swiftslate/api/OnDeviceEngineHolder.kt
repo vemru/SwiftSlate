@@ -2,6 +2,7 @@ package com.musheer360.swiftslate.api
 
 import android.content.ComponentCallbacks2
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,7 +56,9 @@ class OnDeviceEngineHolder(
     private val backend: OnDeviceBackend = NativeOnDeviceBackend,
     private val idleTimeoutMs: Long = DEFAULT_IDLE_TIMEOUT_MS,
     private val maxOutputTokens: Int = DEFAULT_MAX_OUTPUT_TOKENS,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : OnDeviceEngine {
 
     companion object {
@@ -84,7 +87,7 @@ class OnDeviceEngineHolder(
                 }
                 val path = modelFile.absolutePath
                 if (loadedPath != path) {
-                    val ok = withContext(Dispatchers.IO) { backend.load(path) }
+                    val ok = withContext(ioDispatcher) { backend.load(path) }
                     if (!ok) {
                         loadedPath = null
                         return@withLock Result.failure(Exception("Failed to load on-device model"))
@@ -92,7 +95,7 @@ class OnDeviceEngineHolder(
                     loadedPath = path
                 }
                 val raw = try {
-                    withContext(Dispatchers.Default) {
+                    withContext(computeDispatcher) {
                         backend.generate(
                             systemPrompt = systemPrompt,
                             userText = userText,

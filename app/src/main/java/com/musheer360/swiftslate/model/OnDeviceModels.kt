@@ -21,9 +21,14 @@ object OnDeviceModels {
 
     const val SMOLLM2_ID = "smollm2-360m-q4_k_m"
     const val QWEN_ID = "qwen2.5-0.5b-q4_k_m"
+    const val QWEN_15B_ID = "qwen2.5-1.5b-q4_k_m"
 
-    /** Smallest model first: the default unless the user picks otherwise. */
-    const val DEFAULT_ID = SMOLLM2_ID
+    /**
+     * Default model: Qwen2.5 1.5B (<1 GB) decisively outperformed both 360M
+     * and 0.5B on the 20-case writing evaluation while keeping the same
+     * ChatML template and Apache-2.0 weights. Smaller models stay selectable.
+     */
+    const val DEFAULT_ID = QWEN_15B_ID
 
     val SPECS: List<Spec> = listOf(
         Spec(
@@ -41,6 +46,14 @@ object OnDeviceModels {
             sizeBytes = 397_808_192L,
             sha256Hex = "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
             downloadUrl = "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+        ),
+        Spec(
+            id = QWEN_15B_ID,
+            fileName = "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+            displayName = "Qwen2.5 1.5B · Q4_K_M (940 MiB)",
+            sizeBytes = 986_048_768L,
+            sha256Hex = "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+            downloadUrl = "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
         )
     )
 

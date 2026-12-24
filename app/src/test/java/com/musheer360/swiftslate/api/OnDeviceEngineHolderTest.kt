@@ -3,6 +3,7 @@ package com.musheer360.swiftslate.api
 import android.content.ComponentCallbacks2
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -152,7 +153,14 @@ class OnDeviceEngineHolderTest {
     @Test
     fun cancelledStatusThrowsCancellationException() = runTest {
         val backend = FakeBackend(nextResult = NativeOnDevice.RawResult(NativeOnDevice.STATUS_CANCELLED, "cancelled"))
-        val holder = OnDeviceEngineHolder(backend, idleTimeoutMs = 90_000L, scope = backgroundScope)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val holder = OnDeviceEngineHolder(
+            backend = backend,
+            idleTimeoutMs = 90_000L,
+            scope = backgroundScope,
+            ioDispatcher = dispatcher,
+            computeDispatcher = dispatcher
+        )
         val deferred = async {
             holder.generate(File("/tmp/smollm2.gguf"), "sys", "usr", 0.5)
         }

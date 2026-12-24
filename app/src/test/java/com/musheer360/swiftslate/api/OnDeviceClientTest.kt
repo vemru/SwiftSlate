@@ -2,6 +2,7 @@ package com.musheer360.swiftslate.api
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -30,18 +31,31 @@ class OnDeviceClientTest {
     }
 
     @Test
-    fun generate_wraps_system_and_user_and_strips_fences() = runBlocking {
+    fun generate_uses_minimal_prompt_no_input_fence_clamps_temp_and_strips_fences() = runBlocking {
         val engine = FakeEngine(Result.success(GenerateResult("```\nfixed text\n```")))
         val client = OnDeviceClient(engine)
         val modelFile = File("/tmp/model.gguf")
 
-        val result = client.generate("Fix grammar.", "helo wurld", modelFile, 0.5)
+        val result = client.generate("Fix grammar, spelling, and punctuation errors.", "helo wurld", modelFile, 0.5)
 
         assertEquals(modelFile, engine.capturedModelFile)
-        assertEquals(ApiClientUtils.SYSTEM_PROMPT_PREFIX + "Fix grammar.", engine.capturedSystem)
-        assertEquals("<input>\nhelo wurld\n</input>", engine.capturedUser)
-        assertEquals(0.5, engine.capturedTemperature!!, 0.0)
+        assertFalse(engine.capturedSystem!!.contains(ApiClientUtils.SYSTEM_PROMPT_PREFIX))
+        assertTrue(engine.capturedSystem!!.contains("Proofread and fix grammar"))
+        assertEquals("helo wurld", engine.capturedUser)
+        assertEquals(OnDevicePrompts.MAX_TEMPERATURE, engine.capturedTemperature!!, 0.0)
         assertEquals("fixed text", result.getOrThrow().text)
+    }
+
+    @Test
+    fun generate_preserves_lower_temperature_and_handles_custom_prompt() = runBlocking {
+        val engine = FakeEngine(Result.success(GenerateResult("done")))
+        val client = OnDeviceClient(engine)
+
+        client.generate("Rewrite in pirate voice.", "ahoy", File("/tmp/m.gguf"), 0.0)
+
+        assertEquals("Rewrite in pirate voice. Output only the final text.", engine.capturedSystem)
+        assertEquals("ahoy", engine.capturedUser)
+        assertEquals(0.0, engine.capturedTemperature!!, 0.0)
     }
 
     @Test
